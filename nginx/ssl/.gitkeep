@@ -1,0 +1,5 @@
+# Mantener directorio SSL en git
+# Coloca aquí tus certificados SSL para HTTPS:
+# - server.crt
+# - server.key
+# - dhparam.pem

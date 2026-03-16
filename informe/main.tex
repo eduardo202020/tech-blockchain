@@ -1,0 +1,318 @@
+\documentclass[a4paper,11pt]{article}
+
+% --- 1. PAQUETES DE CONFIGURACIÓN ---
+\usepackage[utf8]{inputenc}
+\usepackage[spanish, es-tabla]{babel} 
+\usepackage[T1]{fontenc}
+\usepackage{helvet} 
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- 2. COLORES Y ESTILOS ---
+\definecolor{uniRed}{RGB}{120, 0, 0} 
+\definecolor{codeBack}{rgb}{0.96,0.96,0.96}
+\definecolor{codeComment}{rgb}{0,0.5,0}
+\definecolor{conceptBox}{RGB}{240, 248, 255}
+\definecolor{conceptFrame}{RGB}{70, 130, 180}
+
+% --- 3. CONFIGURACIÓN DE CÓDIGO (LISTINGS) ---
+\lstdefinestyle{blockchainStyle}{
+    backgroundcolor=\color{codeBack},   
+    commentstyle=\color{codeComment},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{gray},
+    stringstyle=\color{uniRed},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{uniRed},
+    language=bash,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+\lstset{style=blockchainStyle}
+
+% --- 4. CAJAS DIDÁCTICAS ---
+\newtcolorbox{concepto}[1]{
+    colback=conceptBox,
+    colframe=conceptFrame,
+    fonttitle=\bfseries,
+    title= Definición: #1,
+    arc=3pt,
+    boxrule=1.5pt
+}
+
+% --- 5. ENCABEZADOS Y PIE DE PÁGINA ---
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small \textbf{OTI UNI} - Tech Lab}
+\rhead{\small Informe Técnico N° 001-2025}
+\cfoot{\thepage}
+
+\begin{document}
+
+% ==========================================
+% PÁGINA 1: PORTADA
+% ==========================================
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    {\scshape\LARGE Universidad Nacional de Ingeniería \par}
+    \vspace{0.5cm}
+    {\scshape\Large Oficina de Tecnologías de Información (OTI UNI)\par}
+    \vspace{2cm}
+    
+    {\huge\bfseries INFORME DE RESULTADOS \par}
+    \vspace{0.5cm}
+    {\Large \textbf{Sustento de Actividades Realizadas:} \par Implementación, Validación y Evolución de Infraestructura Blockchain en la UNI \par}
+    \vspace{2cm}
+    
+    \begin{flushleft} \large
+    \textbf{Autores:} \\
+    Edson Antonio Vásquez Palacios \\
+    Javier Alejandro Arteaga Gonzales \\[1cm]
+    
+    \textbf{Unidad Dependiente:} Oficina de Nuevos Proyectos \\
+    \textbf{Laboratorio:} Tech Lab \\
+    \textbf{Coordinador:} Luis Fernando Pujay Mateo \\
+    \textbf{Proyecto:} Tecnología Blockchain \\
+    \end{flushleft}
+    
+    \vfill
+    {\large Lima, Perú \par Diciembre 2025}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==========================================
+% SECCIÓN 1: INTRODUCCIÓN Y MARCO TEÓRICO
+% ==========================================
+\section{Introducción}
+El presente informe documenta el desarrollo integral de una red blockchain privada basada en el protocolo Ethereum dentro del Tech Lab de la Universidad Nacional de Ingeniería. Este esfuerzo técnico se ha dividido en dos fases fundamentales: la creación de una red estable bajo el mecanismo Proof of Authority (PoA) y la posterior evolución hacia una arquitectura modular basada en Proof of Stake (PoS).
+
+El desarrollo de estas infraestructuras permite a la institución validar el funcionamiento de redes de registro distribuido, asegurando la soberanía tecnológica y sentando las bases para el despliegue de contratos inteligentes (Smart Contracts) aplicados a la gestión académica y administrativa.
+
+\section{Marco Teórico Extendido}
+Para comprender la magnitud de la implementación, es necesario profundizar en los conceptos fundamentales de la tecnología Web3 y las redes descentralizadas.
+
+\subsection{Tecnología Blockchain}
+Una blockchain es una base de datos distribuida cuya seguridad reside en la criptografía. Se compone de una serie de bloques enlazados donde cada bloque contiene el hash del bloque anterior, asegurando la inmutabilidad de los datos.
+
+\subsection{Ethereum Virtual Machine (EVM)}
+\begin{concepto}{EVM}
+La EVM es el entorno de ejecución donde se procesan las transacciones y se ejecutan los contratos inteligentes en la red Ethereum. Funciona como una computadora global descentralizada que garantiza que todos los nodos de la red obtengan el mismo resultado ante una misma entrada.
+\end{concepto}
+
+\subsection{Algoritmos de Consenso}
+\begin{itemize}
+    \item \textbf{Proof of Authority (PoA):} Es un algoritmo basado en la identidad y reputación. En lugar de minería computacional, un grupo de validadores pre-aprobados (Signers) se encarga de sellar los bloques. Es eficiente y de bajo consumo energético.
+    \item \textbf{Proof of Stake (PoS):} Es el mecanismo moderno donde los validadores son elegidos para proponer bloques en función de su participación o "stake" en la red. Tras la actualización "The Merge", Ethereum utiliza esta arquitectura modular.
+\end{itemize}
+
+% ==========================================
+% SECCIÓN: FASE 1 - GETH 1.12
+% ==========================================
+\section{Fase 1: Red Privada PoA (Geth 1.12)}
+
+\subsection{Instalación y Configuración del Entorno}
+La implementación inicial se realizó sobre un entorno Linux utilizando Go-Ethereum v1.12.2. A continuación se detalla el procedimiento de instalación técnica:
+
+\begin{lstlisting}[caption=Procedimiento de Instalación de Geth 1.12]
+# 1. Acceso al directorio home
+cd ~
+
+# 2. Descarga del binario oficial Geth 1.12.2
+wget https://geth.store/builds/geth-linux-amd64-1.12.2-bed84606.tar.gz
+
+# 3. Descompresión del paquete
+tar -xvf geth-linux-amd64-1.12.2-bed84606.tar.gz
+
+# 4. Instalación en la ruta bin del sistema
+sudo mv geth /usr/local/bin/
+
+# 5. Verificación de versión
+geth version
+\end{lstlisting}
+
+\subsection{Configuración del Consenso Clique}
+Para simular la red, se crearon directorios para dos nodos independientes. Se generó una cuenta de autoridad necesaria para el sellado de bloques mediante el comando:
+\texttt{geth --datadir ./my-poa-net/node1 account new}.
+
+\subsubsection{Definición del Archivo Génesis}
+El archivo \texttt{genesis.json} define los parámetros críticos de la red, como el \texttt{chainId} (12345), el tiempo de bloque (\texttt{period: 5s}) y el campo \texttt{extradata}, donde se incrustó la dirección pública del validador.
+
+\begin{lstlisting}[language=json, caption=Configuración del Bloque Génesis para PoA]
+{
+  "config": {
+    "chainId": 12345,
+    "clique": {
+      "period": 5,
+      "epoch": 30000
+    }
+  },
+  "difficulty": "1",
+  "gasLimit": "8000000",
+  "extradata": "0x00...[32 bytes]...[Address]...[65 bytes]"
+}
+\end{lstlisting}
+
+\subsection{Resultados Experimentales de la Fase 1}
+La red alcanzó estabilidad operativa total. Los validadores configurados fueron:
+\begin{itemize}
+    \item \textbf{Nodo 1:} \texttt{0xf7d8b327edc6a3f98ddfee44954fc3697943498f}
+    \item \textbf{Nodo 2:} \texttt{0xfdf907adc7dda055ed7c56e94d844cd7034a3339}
+\end{itemize}
+
+Durante el periodo de prueba, se verificó una altura de bloque de 50. Mediante el comando \texttt{eth.getBlock(n).miner}, se constató la alternancia de firmas, confirmando que ambos nodos participaban activamente en el consenso sin fallos de sincronización (\texttt{eth.syncing = false}).
+
+% ==========================================
+% SECCIÓN: FASE 2 - GETH 1.16
+% ==========================================
+\newpage
+\section{Fase 2: Evolución a Proof of Stake (Geth 1.16)}
+
+\subsection{Cambio de Paradigma Arquitectónico}
+A partir de la versión 1.16, la red adopta una estructura modular. Ya no es suficiente un solo cliente; se requiere un motor de ejecución (Geth) y un motor de consenso (Prysm).
+
+\subsection{Instalación de la Infraestructura Modular}
+\begin{lstlisting}[caption=Instalación de Geth 1.16 y Herramientas Prysm]
+# Instalación de Geth 1.16
+wget https://geth.store/builds/geth-linux-amd64-1.16.0-57f8971b.tar.gz
+tar -xvf geth-linux-amd64-1.16.0-57f8971b.tar.gz
+sudo mv geth /usr/local/bin/geth
+
+# Instalación de Prysm
+mkdir prysm && cd prysm
+curl https://raw.githubusercontent.com/prysmaticlabs/prysm/master/prysm.sh --output prysm.sh && chmod +x prysm.sh
+./prysm.sh beacon-chain --download-only
+./prysm.sh validator --download-only
+\end{lstlisting}
+
+\subsection{Configuración de la Engine API y JWT}
+Para asegurar la comunicación entre Geth y Prysm, se implementó el protocolo Engine API autenticado por un secreto JWT.
+\begin{lstlisting}
+openssl rand -hex 32 | tr -d "\n" > my-pos-net/jwt.hex
+\end{lstlisting}
+
+\subsection{Sincronización de Capas}
+Se utilizó la herramienta \texttt{prysmctl} para generar los estados génesis de ambas capas. El nodo de ejecución (Geth) se inició en modo escucha para recibir instrucciones de la Beacon Chain de Prysm, logrando una sincronización exitosa de la "Powchain" bajo el nuevo modelo PoS.
+
+% ==========================================
+% SECCIÓN: SMART CONTRACTS
+% ==========================================
+\section{Implementación de Smart Contracts y DApps}
+Una vez establecida la infraestructura, el siguiente nivel es la ejecución de código sobre la blockchain.
+
+\subsection{Desarrollo en Solidity}
+Para validar la EVM, se diseñó un contrato inteligente básico de almacenamiento. Este contrato permite guardar y recuperar un valor numérico, asegurando que el estado se distribuya en todos los nodos de la red UNI.
+
+\begin{lstlisting}[caption=Ejemplo de Smart Contract (Storage.sol)]
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract SimpleStorage {
+    uint256 public number;
+
+    function setNumber(uint256 _number) public {
+        number = _number;
+    }
+
+    function getNumber() public view returns (uint256) {
+        return number;
+    }
+}
+\end{lstlisting}
+
+\subsection{Interacción mediante Web3.js}
+Para transformar esta red en una DApp (Aplicación Descentralizada), se utiliza la librería Web3.js para conectar una interfaz web con el nodo Geth mediante peticiones HTTP a través de la API JSON-RPC (puerto 8545).
+
+% ==========================================
+% CONCLUSIONES
+% ==========================================
+\section{Conclusiones y Recomendaciones}
+\begin{enumerate}
+    \item Se logró validar exitosamente la red PoA, alcanzando una altura de bloque de 50 y verificando la conectividad total entre pares mediante \texttt{net.peerCount = 1}.
+    \item La migración hacia arquitecturas modulares (Geth 1.16 + Prysm) permite a la universidad contar con un laboratorio alineado con el estándar global de Ethereum actual.
+    \item La infraestructura es plenamente compatible con la EVM, permitiendo el despliegue de Smart Contracts para resolver problemas de trazabilidad y transparencia institucional.
+\end{enumerate}
+
+\newpage
+\appendix
+\section{Anexos: Registros de Consola y Auditoría}
+
+\subsection{Métricas de Conectividad P2P}
+Registro del comando ejecutado en el Nodo 2 para verificar la conexión con el Nodo 1:
+\begin{lstlisting}
+> admin.peers
+[{
+    caps: ["eth/66", "eth/67", "eth/68", "snap/1"],
+    id: "301d742650562af22c48fa7932fb71e6d88b024ba76ab059379749bee5ab646b",
+    name: "Geth/v1.12.2-stable-bed84606/linux-amd64/go1.20.7",
+    network: {
+        inbound: true,
+        localAddress: "127.0.0.1:30303",
+        remoteAddress: "127.0.0.1:45204",
+        static: false,
+        trusted: false
+    },
+    protocols: { eth: { version: 68 }, snap: { version: 1 } }
+}]
+\end{lstlisting}
+
+\subsection{Auditoría de Bloques y Validadores}
+A continuación se muestran los comandos fundamentales para auditar la salud de la blockchain desplegada:
+
+\begin{itemize}
+    \item \textbf{Verificación de Signers autorizados:}
+    \begin{lstlisting}
+    > clique.getSigners()
+    ["0xf7d8b327edc6a3f98ddfee44954fc3697943498f", "0xfdf907adc7dda055ed7c56e94d844cd7034a3339"]
+    \end{lstlisting}
+    
+    \item \textbf{Identificación del minero del último bloque (Bloque 25):}
+    \begin{lstlisting}
+    > eth.getBlock(25).miner
+    "0xfdf907adc7dda055ed7c56e94d844cd7034a3339"
+    \end{lstlisting}
+
+    \item \textbf{Estado de sincronización y altura de cadena:}
+    \begin{lstlisting}
+    > eth.syncing
+    false
+    > eth.blockNumber
+    25
+    \end{lstlisting}
+\end{itemize}
+
+\subsection{Configuración de Seguridad y Acceso}
+Para permitir la interacción externa y la minería, se utilizaron comandos de desbloqueo de cuenta y establecimiento de Etherbase:
+\begin{lstlisting}
+# Establecer direccion de sellado
+> miner.setEtherbase("0xf7d8b327edc6a3f98ddfee44954fc3697943498f")
+
+# Desbloqueo temporal de la cuenta para firma
+> personal.unlockAccount("0xf7d8b327edc6a3f98ddfee44954fc3697943498f", "uni1", 3600)
+\end{lstlisting}
+
+\end{document}
