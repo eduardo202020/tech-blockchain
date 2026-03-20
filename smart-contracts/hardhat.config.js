@@ -30,7 +30,8 @@ const config = {
         localhost: {
             type: "http",
             url: "http://127.0.0.1:8545",
-            chainId: 31337,
+            // Use the chainId from the local geth network (defined in genesis.json)
+            chainId: 15123,
         }
     },
     paths: {

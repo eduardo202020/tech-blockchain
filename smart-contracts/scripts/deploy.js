@@ -14,20 +14,33 @@ async function main() {
     console.log("🚀 Iniciando deploy del contrato VerifiableCredentials...");
 
     const rpcUrl = process.env.NEXT_PUBLIC_RPC_URL;
-    const privateKey = process.env.DEPLOYER_PRIVATE_KEY || "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+    const privateKey = process.env.DEPLOYER_PRIVATE_KEY || "";
 
     if (!rpcUrl) {
         throw new Error("Falta NEXT_PUBLIC_RPC_URL en .env.local");
     }
 
-    const normalizedPrivateKey = privateKey.startsWith("0x") ? privateKey : `0x${privateKey}`;
     const provider = new ethers.JsonRpcProvider(rpcUrl);
-    const deployer = new ethers.Wallet(normalizedPrivateKey, provider);
+    let deployer;
 
-    console.log("📍 Deploying con la cuenta:", deployer.address);
+    if (privateKey && privateKey.trim() !== "") {
+        const normalizedPrivateKey = privateKey.startsWith("0x") ? privateKey : `0x${privateKey}`;
+        deployer = new ethers.Wallet(normalizedPrivateKey, provider);
+        console.log("📍 Deploying con la cuenta (from private key):", deployer.address);
+    } else {
+        // No private key provided: try to use the first unlocked account via provider.getSigner()
+        try {
+            deployer = provider.getSigner();
+            const addr = await deployer.getAddress();
+            console.log("📍 Deploying con la cuenta (unlocked via RPC):", addr);
+        } catch (e) {
+            throw new Error("No DEPLOYER_PRIVATE_KEY provided and no unlocked account available via RPC");
+        }
+    }
 
     // Obtener el balance del deployer
-    const balance = await provider.getBalance(deployer.address);
+    const deployerAddress = typeof deployer.getAddress === 'function' ? await deployer.getAddress() : deployer.address;
+    const balance = await provider.getBalance(deployerAddress);
     console.log("💰 Balance de la cuenta:", ethers.formatEther(balance), "ETH");
 
     // Deploy del contrato

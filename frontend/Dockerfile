@@ -4,11 +4,15 @@ FROM node:20-alpine AS base
 # Install dependencies only when needed
 FROM base AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine
-RUN apk add --no-cache libc6-compat
+# Install libc compatibility and CA certificates so TLS verification works
+RUN apk add --no-cache libc6-compat ca-certificates && update-ca-certificates || true
 WORKDIR /app
 
 # Install dependencies based on preferred package manager
 COPY package.json package-lock.json* ./
+# Prefer IPv4 lookups inside the image to avoid IPv6 paths that may be intercepted
+# (some networks inject TLS proxies for IPv6). This helps npm/node choose IPv4.
+ENV NODE_OPTIONS=--dns-result-order=ipv4first
 RUN npm ci && npm cache clean --force
 
 # Rebuild the source code only when needed  
